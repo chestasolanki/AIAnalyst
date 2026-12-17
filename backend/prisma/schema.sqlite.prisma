@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String         @id @default(uuid())
+  name            String
+  email           String         @unique
+  passwordHash    String
+  role            String         @default("USER")
+  status          String         @default("ACTIVE")
+  emailVerified   Boolean        @default(false)
+  datasetQuota    Int?
+  dailyQueryQuota Int?
+  lastActiveAt    DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  datasets        Dataset[]
+  queries         QueryHistory[]
+  reports         SavedReport[]
+  auditLogs       AuditLog[]
+  otpCodes        OtpCode[]
+}
+
+model OtpCode {
+  id         String    @id @default(uuid())
+  userId     String
+  email      String
+  type       String
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Dataset {
+  id                String         @id @default(uuid())
+  userId            String
+  name              String
+  originalFileName  String
+  fileFormat        String
+  fileSizeBytes     Int
+  storagePath       String
+  status            String         @default("PROCESSING")
+  errorMessage      String?
+  rowCount          Int            @default(0)
+  columnCount       Int            @default(0)
+  duplicateRowCount Int            @default(0)
+  missingCellCount  Int            @default(0)
+  columnsJson       String         @default("[]")
+  previewJson       String         @default("[]")
+  insightsJson      String?
+  retentionDays     Int?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  queries           QueryHistory[]
+  reports           SavedReport[]
+}
+
+model QueryHistory {
+  id                 String        @id @default(uuid())
+  userId             String
+  datasetId          String
+  conversationId     String?
+  question           String
+  interpretedIntent  String?
+  generatedPlanJson  String?
+  answerText         String
+  numericSummaryJson String?
+  resultRowsJson     String?
+  chartConfigJson    String?
+  insightsJson       String?
+  status             String        @default("SUCCESS")
+  errorMessage       String?
+  executionTimeMs    Int           @default(0)
+  aiProvider         String        @default("local-analytics")
+  promptTokens       Int           @default(0)
+  completionTokens   Int           @default(0)
+  totalTokens        Int           @default(0)
+  estimatedCostUsd   Float         @default(0)
+  createdAt          DateTime      @default(now())
+
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dataset            Dataset       @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  reports            SavedReport[]
+}
+
+model SavedReport {
+  id              String        @id @default(uuid())
+  userId          String
+  datasetId       String
+  queryHistoryId  String?
+  title           String
+  description     String?
+  reportType      String        @default("ANALYSIS_REPORT")
+  chartConfigJson String?
+  contentJson     String        @default("{}")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dataset         Dataset       @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  queryHistory    QueryHistory? @relation(fields: [queryHistoryId], references: [id], onDelete: SetNull)
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?
+  actorEmail   String?
+  action       String
+  resourceType String?
+  resourceId   String?
+  detailsJson  String?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model SystemErrorLog {
+  id           String   @id @default(uuid())
+  source       String
+  severity     String   @default("ERROR")
+  message      String
+  stack        String?
+  metadataJson String?
+  createdAt    DateTime @default(now())
+}
+
+model PlatformSetting {
+  id                     String   @id @default("global")
+  maxFileSizeMb          Int      @default(25)
+  allowedFormats         String   @default("csv,xlsx,xls")
+  defaultDatasetQuota    Int      @default(20)
+  defaultDailyQueryQuota Int      @default(100)
+  defaultRetentionDays   Int      @default(90)
+  aiModelName            String   @default("llama-3.3-70b-versatile")
+  enableAiInsights       Boolean  @default(true)
+  permissionsJson        String   @default("{}")
+  updatedAt              DateTime @updatedAt
+}

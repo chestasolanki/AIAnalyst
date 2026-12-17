@@ -1,0 +1,31 @@
+EmployeeID,Team,Location,RoleLevel,TenureYears,AttendancePct,TrainingCompleted,TrainingCompletionPct,PerformanceScore,EngagementScore,HireDate
+EMP-1001,Engineering,San Francisco,Senior,4.8,97.5,Yes,100,4.6,4.4,2022-02-15
+EMP-1002,Engineering,San Francisco,Mid,2.4,95,Yes,92,4.2,4.1,2024-06-10
+EMP-1003,Engineering,New York,Staff,6.2,98,Yes,100,4.8,4.5,2020-09-01
+EMP-1004,Engineering,Austin,Junior,1.1,93.5,Yes,88,3.8,4.2,2025-10-14
+EMP-1005,Engineering,Remote,Senior,3.9,96.8,Yes,95,4.5,4.3,2023-01-09
+EMP-1006,Engineering,New York,Mid,2.8,94.2,No,72,4,3.9,2024-02-19
+EMP-1007,Engineering,Austin,Senior,5.1,96,Yes,100,4.4,4.2,2021-11-03
+EMP-1008,Engineering,Remote,Junior,0.9,91,No,65,3.7,4,2026-01-12
+EMP-1009,Product,San Francisco,Senior,4.3,96.5,Yes,100,4.5,4.6,2022-08-22
+EMP-1010,Product,New York,Mid,2.6,95.5,Yes,90,4.1,4.2,2024-05-06
+EMP-1011,Product,Remote,Lead,5.7,98.2,Yes,100,4.7,4.5,2021-04-11
+EMP-1012,Product,Austin,Junior,1.3,92.4,No,78,3.9,4.1,2025-08-18
+EMP-1013,Product,San Francisco,Mid,3.1,94.8,Yes,96,4.3,4.3,2023-11-15
+EMP-1014,Sales,New York,Senior,4,91.5,Yes,85,4.4,4,2022-12-01
+EMP-1015,Sales,Austin,Mid,2.1,89,No,60,3.8,3.6,2024-11-04
+EMP-1016,Sales,New York,Junior,0.8,87.5,No,55,3.5,3.7,2026-02-23
+EMP-1017,Sales,San Francisco,Lead,5.4,94,Yes,92,4.6,4.2,2021-07-19
+EMP-1018,Sales,Austin,Mid,1.9,90.2,No,68,3.9,3.8,2025-01-20
+EMP-1019,Sales,Remote,Senior,3.4,92.8,Yes,88,4.2,4.1,2023-07-10
+EMP-1020,Marketing,New York,Senior,3.7,95.2,Yes,94,4.3,4.4,2023-04-03
+EMP-1021,Marketing,Austin,Mid,2.2,93.8,Yes,86,4,4.1,2024-09-16
+EMP-1022,Marketing,Remote,Junior,1.4,92,No,74,3.9,4,2025-07-07
+EMP-1023,Marketing,San Francisco,Lead,4.9,97,Yes,100,4.6,4.5,2022-01-24
+EMP-1024,Customer Success,Austin,Mid,2.9,96.2,Yes,96,4.4,4.5,2024-01-08
+EMP-1025,Customer Success,Remote,Senior,4.5,97.8,Yes,100,4.7,4.6,2022-06-13
+EMP-1026,Customer Success,New York,Junior,1.2,94,Yes,84,4,4.2,2025-09-29
+EMP-1027,Customer Success,Austin,Mid,2.5,95.1,Yes,91,4.2,4.3,2024-06-24
+EMP-1028,People Ops,San Francisco,Senior,5.8,98.5,Yes,100,4.7,4.8,2021-03-08
+EMP-1029,People Ops,New York,Mid,3.2,96.4,Yes,98,4.4,4.5,2023-10-02
+EMP-1030,People Ops,Remote,Lead,6.5,99,Yes,100,4.8,4.7,2020-06-15

@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: askyourdata-analytics
+    runtime: python
+    rootDir: analytics-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+
+  - type: web
+    name: askyourdata-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run db:use:sqlite
+    startCommand: npx prisma db push && node src/seed.js && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: file:./dev.db
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        value: Ask Your Data – AI Analytics <onboarding@resend.dev>
+      - key: ANALYTICS_SERVICE_URL
+        fromService:
+          type: web
+          name: askyourdata-analytics
+          property: hostport
