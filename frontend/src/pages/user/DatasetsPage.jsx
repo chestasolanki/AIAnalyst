@@ -145,24 +145,24 @@ export default function DatasetsPage() {
 
   return (
     <Box>
-      <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ md: 'center' }} spacing={2} sx={{ mb: 3 }}>
+      <Stack direction={{ xs: 'column', lg: 'row' }} justifyContent="space-between" alignItems={{ lg: 'center' }} spacing={2} sx={{ mb: 3 }}>
         <Box>
           <Typography variant="h4">Dataset Management</Typography>
           <Typography variant="body2" color="text.secondary">
             Upload CSV or Excel datasets, inspect schema & data types, and check missing or duplicate values.
           </Typography>
         </Box>
-        <Stack direction="row" spacing={1.2} flexWrap="wrap">
-          <Button variant="outlined" startIcon={<ScienceIcon />} disabled={uploading} onClick={() => handleLoadSample('hr')}>
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ flexShrink: 0 }}>
+          <Button size="small" variant="outlined" startIcon={<ScienceIcon />} disabled={uploading} onClick={() => handleLoadSample('hr')}>
             Load HR Sample
           </Button>
-          <Button variant="outlined" startIcon={<ScienceIcon />} disabled={uploading} onClick={() => handleLoadSample('retail')}>
+          <Button size="small" variant="outlined" startIcon={<ScienceIcon />} disabled={uploading} onClick={() => handleLoadSample('retail')}>
             Load Retail Sample
           </Button>
-          <Button variant="outlined" startIcon={<ScienceIcon />} disabled={uploading} onClick={() => handleLoadSample('saas')}>
+          <Button size="small" variant="outlined" startIcon={<ScienceIcon />} disabled={uploading} onClick={() => handleLoadSample('saas')}>
             Load SaaS Sample
           </Button>
-          <Button variant="contained" component="label" startIcon={<UploadFileIcon />} disabled={uploading}>
+          <Button size="small" variant="contained" component="label" startIcon={<UploadFileIcon />} disabled={uploading}>
             {uploading ? (uploadPct > 0 && uploadPct < 100 ? `Uploading ${uploadPct}%...` : 'Processing...') : 'Upload CSV / Excel'}
             <input type="file" hidden accept=".csv,.xlsx,.xls" onChange={handleUpload} />
           </Button>
@@ -172,8 +172,8 @@ export default function DatasetsPage() {
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setSuccess('')}>{success}</Alert>}
 
-      <Grid2 container spacing={3}>
-        <Grid2 size={{ xs: 12, md: 4 }}>
+      <Grid2 container spacing={2.5} sx={{ width: '100%' }}>
+        <Grid2 size={{ xs: 12, lg: 3.5 }} sx={{ minWidth: 0 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 1.5 }}>
@@ -229,18 +229,18 @@ export default function DatasetsPage() {
           </Card>
         </Grid2>
 
-        <Grid2 size={{ xs: 12, md: 8 }}>
+        <Grid2 size={{ xs: 12, lg: 8.5 }} sx={{ minWidth: 0 }}>
           {selected ? (
-            <Card>
+            <Card sx={{ width: '100%', overflow: 'hidden' }}>
               <CardContent>
-                <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} sx={{ mb: 2 }}>
-                  <Box>
-                    <Typography variant="h6">{selected.name}</Typography>
+                <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1} sx={{ mb: 2 }}>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="h6" noWrap>{selected.name}</Typography>
                     <Typography variant="caption" color="text.secondary">
                       File: {selected.originalFileName} ({selected.fileFormat.toUpperCase()})
                     </Typography>
                   </Box>
-                  <Stack direction="row" spacing={1} sx={{ mt: { xs: 1, sm: 0 } }}>
+                  <Stack direction="row" spacing={0.8} flexWrap="wrap" useFlexGap>
                     <Chip size="small" label={`${selected.rowCount.toLocaleString()} rows`} />
                     <Chip size="small" label={`${selected.columnCount} columns`} />
                     <Chip
@@ -265,7 +265,7 @@ export default function DatasetsPage() {
                 </Tabs>
 
                 {detailTab === 0 && (
-                  <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 420 }}>
+                  <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 420, width: '100%', overflowX: 'auto' }}>
                     <Table size="small" stickyHeader>
                       <TableHead>
                         <TableRow>

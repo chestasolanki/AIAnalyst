@@ -84,7 +84,7 @@ export default function ChartRenderer({ chartConfig, rows = [], height = 320, ac
   if (chartType === 'table') {
     const headers = Object.keys(rows[0]);
     return (
-      <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: height + 60 }}>
+      <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: height + 60, width: '100%', overflowX: 'auto' }}>
         <Table size="small" stickyHeader>
           <TableHead>
             <TableRow>

@@ -37,7 +37,7 @@ import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { useAuth } from '../context/AuthContext';
 
-const DRAWER_WIDTH = 258;
+const DRAWER_WIDTH = 248;
 
 const userNavItems = [
   { label: 'Overview', path: '/app/overview', icon: <DashboardIcon fontSize="small" /> },
@@ -149,7 +149,7 @@ export default function Layout({ children }) {
                 }}
               />
               <Typography variant="body2" noWrap sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-                Ask Your Data Workspace
+                Analytics Workspace
               </Typography>
               <Typography variant="caption" sx={{ opacity: 0.85, fontSize: 11 }}>
                 Role: {user?.role === 'ADMIN' ? 'Admin' : 'Analyst'}
@@ -392,6 +392,8 @@ export default function Layout({ children }) {
         component="main"
         sx={{
           flexGrow: 1,
+          minWidth: 0,
+          overflowX: 'hidden',
           p: { xs: 2, md: 3 },
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
           mt: 7.5,
