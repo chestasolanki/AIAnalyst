@@ -39,9 +39,10 @@ function buildOtpEmailContent({ name, otp, type }) {
 }
 
 async function sendEmailViaResend({ to, subject, html, text }) {
-  const apiKey = (process.env.RESEND_API_KEY || '').trim();
-  const configuredFrom = (process.env.RESEND_FROM_EMAIL || 'Ask Your Data – AI Analytics <onboarding@resend.dev>').trim();
-  const fallbackFrom = 'Ask Your Data – AI Analytics <onboarding@resend.dev>';
+  const apiKey = (process.env.RESEND_API_KEY || '').trim().replace(/^["']+|["']+$/g, '');
+  const rawFrom = (process.env.RESEND_FROM_EMAIL || '').trim().replace(/^["']+|["']+$/g, '');
+  const fallbackFrom = 'Ask Your Data <onboarding@resend.dev>';
+  const configuredFrom = rawFrom || fallbackFrom;
 
   if (!apiKey) {
     console.log(`[Resend Dev Fallback] To: ${to} | Subject: ${subject}\n${text}`);
@@ -57,12 +58,16 @@ async function sendEmailViaResend({ to, subject, html, text }) {
     text,
   });
 
-  // If custom domain is not yet verified in Resend, retry with Resend's onboarding sender
-  if (result.error && /domain is not verified/i.test(result.error.message || '') && configuredFrom !== fallbackFrom) {
+  // If custom domain isn't verified or `from` format is invalid (e.g. accidental quotes), retry with Resend's onboarding sender
+  if (
+    result.error &&
+    /domain is not verified|invalid.*from/i.test(result.error.message || '') &&
+    configuredFrom !== fallbackFrom
+  ) {
     await logSystemError({
       source: 'resend',
       severity: 'WARN',
-      message: `Custom sender "${configuredFrom}" is not verified in Resend; retrying with "${fallbackFrom}". (${result.error.message})`,
+      message: `Sender "${configuredFrom}" rejected by Resend; retrying with "${fallbackFrom}". (${result.error.message})`,
     });
     result = await resend.emails.send({
       from: fallbackFrom,
