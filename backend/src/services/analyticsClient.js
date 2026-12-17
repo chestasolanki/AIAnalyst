@@ -406,9 +406,39 @@ function enrichWithSimpleStatistics(result) {
   return result;
 }
 
+const isLocalAnalytics =
+  ANALYTICS_URL.includes('127.0.0.1') || ANALYTICS_URL.includes('localhost');
+
+function buildFilePayload(filePath, fileFormat, extra = {}, forceBase64 = false) {
+  const payload = { filePath, fileFormat, ...extra };
+  if ((!isLocalAnalytics || forceBase64) && filePath && fs.existsSync(filePath)) {
+    const stat = fs.statSync(filePath);
+    if (stat.size <= 60 * 1024 * 1024) {
+      payload.fileContentBase64 = fs.readFileSync(filePath).toString('base64');
+    }
+  }
+  return payload;
+}
+
+async function callPythonWithFile(endpoint, filePath, fileFormat, extra = {}, timeoutMs = 120000) {
+  const payload = buildFilePayload(filePath, fileFormat, extra, false);
+  try {
+    return await callPython(endpoint, payload, timeoutMs);
+  } catch (err) {
+    // If remote Python container can't see local filePath (404), retry with inline base64 payload
+    if (!payload.fileContentBase64 && String(err.message).includes('404')) {
+      const retryPayload = buildFilePayload(filePath, fileFormat, extra, true);
+      if (retryPayload.fileContentBase64) {
+        return await callPython(endpoint, retryPayload, timeoutMs);
+      }
+    }
+    throw err;
+  }
+}
+
 async function profileDataset(filePath, fileFormat) {
   try {
-    const res = await callPython('/profile', { filePath, fileFormat });
+    const res = await callPythonWithFile('/profile', filePath, fileFormat);
     return { ...res, engine: 'python-pandas' };
   } catch (err) {
     console.warn('Python /profile unavailable, falling back to Node simple-statistics:', err.message);
@@ -419,7 +449,7 @@ async function profileDataset(filePath, fileFormat) {
 async function executePlan(filePath, fileFormat, plan) {
   let result;
   try {
-    result = await callPython('/execute', { filePath, fileFormat, plan });
+    result = await callPythonWithFile('/execute', filePath, fileFormat, { plan });
     result.engine = 'python-pandas';
   } catch (err) {
     console.warn('Python /execute unavailable, falling back to Node simple-statistics:', err.message);
@@ -431,7 +461,7 @@ async function executePlan(filePath, fileFormat, plan) {
 
 async function generateInsights(filePath, fileFormat) {
   try {
-    const res = await callPython('/insights', { filePath, fileFormat });
+    const res = await callPythonWithFile('/insights', filePath, fileFormat);
     return { ...res, engine: 'python-pandas' };
   } catch (err) {
     console.warn('Python /insights unavailable, generating local insights:', err.message);

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import io
 import math
 import os
 from typing import Any, Dict, List, Optional
@@ -30,18 +32,35 @@ def to_python_scalar(val: Any) -> Any:
     return str(val)
 
 
-def load_dataframe(file_path: str, file_format: Optional[str] = None) -> pd.DataFrame:
-    if not os.path.exists(file_path):
-        raise HTTPException(status_code=404, detail=f"Dataset file not found: {file_path}")
-    ext = (file_format or os.path.splitext(file_path)[1].lstrip(".")).lower()
+def load_dataframe(
+    file_path: Optional[str] = None,
+    file_format: Optional[str] = None,
+    file_content_base64: Optional[str] = None,
+) -> pd.DataFrame:
+    ext = (file_format or (os.path.splitext(file_path)[1].lstrip(".") if file_path else "")).lower()
+
+    if file_content_base64:
+        try:
+            raw_bytes = base64.b64decode(file_content_base64)
+            buffer = io.BytesIO(raw_bytes)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid base64 dataset payload: {exc}")
+        source: Any = buffer
+    else:
+        if not file_path or not os.path.exists(file_path):
+            raise HTTPException(status_code=404, detail=f"Dataset file not found: {file_path}")
+        source = file_path
+
     try:
         if ext == "csv":
             try:
-                df = pd.read_csv(file_path, low_memory=False)
+                df = pd.read_csv(source, low_memory=False)
             except UnicodeDecodeError:
-                df = pd.read_csv(file_path, encoding="latin1", low_memory=False)
+                if isinstance(source, io.BytesIO):
+                    source.seek(0)
+                df = pd.read_csv(source, encoding="latin1", low_memory=False)
         elif ext in ("xlsx", "xls"):
-            df = pd.read_excel(file_path)
+            df = pd.read_excel(source)
         else:
             raise HTTPException(status_code=400, detail=f"Unsupported format: {ext}")
     except HTTPException:
@@ -85,8 +104,9 @@ def try_parse_datetime(series: pd.Series) -> pd.Series:
 
 
 class FileRequest(BaseModel):
-    filePath: str
+    filePath: Optional[str] = None
     fileFormat: Optional[str] = None
+    fileContentBase64: Optional[str] = None
 
 
 class FilterItem(BaseModel):
@@ -119,8 +139,9 @@ class QueryPlan(BaseModel):
 
 
 class ExecuteRequest(BaseModel):
-    filePath: str
+    filePath: Optional[str] = None
     fileFormat: Optional[str] = None
+    fileContentBase64: Optional[str] = None
     plan: QueryPlan
 
 
@@ -136,7 +157,7 @@ def health() -> Dict[str, Any]:
 
 @app.post("/profile")
 def profile_dataset(req: FileRequest) -> Dict[str, Any]:
-    df = load_dataframe(req.filePath, req.fileFormat)
+    df = load_dataframe(req.filePath, req.fileFormat, req.fileContentBase64)
     row_count = int(len(df))
     col_count = int(len(df.columns))
     duplicate_rows = int(df.duplicated().sum())
@@ -259,7 +280,7 @@ def format_time_bucket(dt_series: pd.Series, bucket: str) -> pd.Series:
 
 @app.post("/execute")
 def execute_plan(req: ExecuteRequest) -> Dict[str, Any]:
-    df = load_dataframe(req.filePath, req.fileFormat)
+    df = load_dataframe(req.filePath, req.fileFormat, req.fileContentBase64)
     plan = req.plan
     limit = max(1, min(int(plan.limit or 25), 250))
 
@@ -551,7 +572,7 @@ def execute_plan(req: ExecuteRequest) -> Dict[str, Any]:
 
 @app.post("/insights")
 def generate_insights(req: FileRequest) -> Dict[str, Any]:
-    df = load_dataframe(req.filePath, req.fileFormat)
+    df = load_dataframe(req.filePath, req.fileFormat, req.fileContentBase64)
     row_count = len(df)
     if row_count == 0:
         return {
