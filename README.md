@@ -16,8 +16,7 @@
 - **B. Dataset Management**: Upload CSV/Excel files, 1-click sample datasets, preview dataset, view column names & inferred types, missing & duplicate value diagnostics, rename & delete datasets.
 - **C. AI Analytics Workspace**: Conversational chat interface, natural-language query understanding, structured query plan generation, follow-up context, inline interactive charts & tables.
 - **D. Visualization Studio**: Bar charts, Line charts, Pie charts, Scatter plots, Tables, and KPI cards.
-- **E. AI Insights**: Top-performing products/segments, business comparisons, statistical anomaly detection, trends & correlations, data-grounded recommendations.
-- **F. Reports & History**: Query history, saved visualizations, export PDF and CSV reports.
+- **E. Reports & History**: Query history, saved visualizations, export PDF and CSV reports.
 
 ### Admin Dashboard
 - **A. Admin Overview**: Total registered users, active users, total datasets, total queries, failed query count, API usage & estimated cost.

@@ -67,7 +67,6 @@ async function seed() {
     const adminHrPath = path.join(adminUploadDir, 'hr_people_analytics_sample.csv');
     createHrPeopleAnalyticsCsv(adminHrPath);
     const adminHrProfile = await analyticsClient.profileDataset(adminHrPath, 'csv');
-    const adminHrInsights = await analyticsClient.generateInsights(adminHrPath, 'csv');
     const adminHrStat = fs.statSync(adminHrPath);
     await prisma.dataset.create({
       data: {
@@ -84,7 +83,6 @@ async function seed() {
         missingCellCount: adminHrProfile.missingCellCount,
         columnsJson: safeJsonStringify(adminHrProfile.columns, '[]'),
         previewJson: safeJsonStringify(adminHrProfile.preview, '[]'),
-        insightsJson: safeJsonStringify(adminHrInsights, '{}'),
         retentionDays: 90,
       },
     });
@@ -101,7 +99,6 @@ async function seed() {
     const hrPath = path.join(uploadDir, 'hr_people_analytics_sample.csv');
     createHrPeopleAnalyticsCsv(hrPath);
     const hrProfile = await analyticsClient.profileDataset(hrPath, 'csv');
-    const hrInsights = await analyticsClient.generateInsights(hrPath, 'csv');
     const hrStat = fs.statSync(hrPath);
     hrDs = await prisma.dataset.create({
       data: {
@@ -118,7 +115,6 @@ async function seed() {
         missingCellCount: hrProfile.missingCellCount,
         columnsJson: safeJsonStringify(hrProfile.columns, '[]'),
         previewJson: safeJsonStringify(hrProfile.preview, '[]'),
-        insightsJson: safeJsonStringify(hrInsights, '{}'),
         retentionDays: 90,
       },
     });
@@ -131,7 +127,6 @@ async function seed() {
     const retailPath = path.join(uploadDir, 'global_retail_sales_2025_2026.csv');
     createRetailSalesCsv(retailPath);
     const retailProfile = await analyticsClient.profileDataset(retailPath, 'csv');
-    const retailInsights = await analyticsClient.generateInsights(retailPath, 'csv');
     const retailStat = fs.statSync(retailPath);
     await prisma.dataset.create({
       data: {
@@ -148,7 +143,6 @@ async function seed() {
         missingCellCount: retailProfile.missingCellCount,
         columnsJson: safeJsonStringify(retailProfile.columns, '[]'),
         previewJson: safeJsonStringify(retailProfile.preview, '[]'),
-        insightsJson: safeJsonStringify(retailInsights, '{}'),
         retentionDays: 90,
       },
     });

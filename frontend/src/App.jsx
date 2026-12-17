@@ -8,7 +8,6 @@ import UserOverviewPage from './pages/user/UserOverviewPage';
 import DatasetsPage from './pages/user/DatasetsPage';
 import AnalyticsWorkspacePage from './pages/user/AnalyticsWorkspacePage';
 import VisualizationStudioPage from './pages/user/VisualizationStudioPage';
-import AiInsightsPage from './pages/user/AiInsightsPage';
 import ReportsHistoryPage from './pages/user/ReportsHistoryPage';
 import AdminOverviewPage from './pages/admin/AdminOverviewPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
@@ -59,7 +58,6 @@ export default function App() {
           <Route path="/app/datasets" element={<ProtectedRoute><DatasetsPage /></ProtectedRoute>} />
           <Route path="/app/workspace" element={<ProtectedRoute><AnalyticsWorkspacePage /></ProtectedRoute>} />
           <Route path="/app/studio" element={<ProtectedRoute><VisualizationStudioPage /></ProtectedRoute>} />
-          <Route path="/app/insights" element={<ProtectedRoute><AiInsightsPage /></ProtectedRoute>} />
           <Route path="/app/reports" element={<ProtectedRoute><ReportsHistoryPage /></ProtectedRoute>} />
 
           {/* Admin Dashboard Modules A-F */}

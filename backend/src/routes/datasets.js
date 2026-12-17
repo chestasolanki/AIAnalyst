@@ -68,7 +68,6 @@ function formatDatasetRecord(ds) {
     missingCellCount: ds.missingCellCount,
     columns: safeJsonParse(ds.columnsJson, []),
     preview: safeJsonParse(ds.previewJson, []),
-    insights: safeJsonParse(ds.insightsJson, null),
     retentionDays: ds.retentionDays,
     createdAt: ds.createdAt,
     updatedAt: ds.updatedAt,
@@ -207,7 +206,6 @@ router.post('/sample', requireAuth, async (req, res) => {
 
     const stat = fs.statSync(destPath);
     const profile = await analyticsClient.profileDataset(destPath, 'csv');
-    const insights = await analyticsClient.generateInsights(destPath, 'csv');
     const settings = await getPlatformSettings();
 
     const ds = await prisma.dataset.create({
@@ -225,7 +223,6 @@ router.post('/sample', requireAuth, async (req, res) => {
         missingCellCount: profile.missingCellCount || 0,
         columnsJson: safeJsonStringify(profile.columns || [], '[]'),
         previewJson: safeJsonStringify(profile.preview || [], '[]'),
-        insightsJson: safeJsonStringify(insights, null),
         retentionDays: settings.defaultRetentionDays,
       },
     });
@@ -319,35 +316,6 @@ router.delete('/:id', requireAuth, async (req, res) => {
     return res.json({ success: true });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to delete dataset', message: err.message });
-  }
-});
-
-router.get('/:id/insights', requireAuth, async (req, res) => {
-  try {
-    const ds = await prisma.dataset.findFirst({
-      where: { id: req.params.id, ...(req.user.role === 'ADMIN' ? {} : { userId: req.user.id }) },
-    });
-    if (!ds) return res.status(404).json({ error: 'Dataset not found' });
-
-    const forceRefresh = req.query.refresh === 'true';
-    if (ds.insightsJson && !forceRefresh) {
-      return res.json({ insights: safeJsonParse(ds.insightsJson, {}), cached: true });
-    }
-
-    const insights = await analyticsClient.generateInsights(ds.storagePath, ds.fileFormat);
-    await prisma.dataset.update({
-      where: { id: ds.id },
-      data: { insightsJson: safeJsonStringify(insights, '{}') },
-    });
-
-    return res.json({ insights, cached: false });
-  } catch (err) {
-    await logSystemError({
-      source: 'analytics-service',
-      message: `Insights generation error: ${err.message}`,
-      stack: err.stack,
-    });
-    return res.status(500).json({ error: 'Failed to generate insights', message: err.message });
   }
 });
 

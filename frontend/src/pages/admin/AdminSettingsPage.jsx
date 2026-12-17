@@ -8,11 +8,9 @@ import {
   Checkbox,
   Chip,
   CircularProgress,
-  FormControlLabel,
   Grid2,
   Paper,
   Stack,
-  Switch,
   Table,
   TableBody,
   TableCell,
@@ -62,7 +60,6 @@ export default function AdminSettingsPage() {
         defaultDailyQueryQuota: Number(settings.defaultDailyQueryQuota),
         defaultRetentionDays: Number(settings.defaultRetentionDays),
         aiModelName: settings.aiModelName,
-        enableAiInsights: Boolean(settings.enableAiInsights),
         permissions: settings.permissions,
       });
       setSettings(data.settings);
@@ -161,15 +158,6 @@ export default function AdminSettingsPage() {
                   size="small"
                   value={settings.aiModelName}
                   onChange={(e) => setSettings({ ...settings, aiModelName: e.target.value })}
-                />
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={Boolean(settings.enableAiInsights)}
-                      onChange={(e) => setSettings({ ...settings, enableAiInsights: e.target.checked })}
-                    />
-                  }
-                  label="Enable Automated AI Insights"
                 />
               </Stack>
             </CardContent>

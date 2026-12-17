@@ -60,7 +60,6 @@ const DEFAULT_PERMISSIONS = {
     deleteOwnDatasets: true,
     runAiQueries: true,
     exportReports: true,
-    viewInsights: true,
     accessAdminDashboard: false,
   },
   ADMIN: {
@@ -68,7 +67,6 @@ const DEFAULT_PERMISSIONS = {
     deleteOwnDatasets: true,
     runAiQueries: true,
     exportReports: true,
-    viewInsights: true,
     accessAdminDashboard: true,
     manageUsers: true,
     managePlatformSettings: true,

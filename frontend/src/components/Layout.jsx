@@ -23,7 +23,6 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import StorageIcon from '@mui/icons-material/Storage';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import BarChartIcon from '@mui/icons-material/BarChart';
-import LightbulbIcon from '@mui/icons-material/Lightbulb';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import PeopleIcon from '@mui/icons-material/People';
@@ -44,7 +43,6 @@ const userNavItems = [
   { label: 'Datasets', path: '/app/datasets', icon: <StorageIcon fontSize="small" /> },
   { label: 'AI Insights Chat', path: '/app/workspace', icon: <AutoAwesomeIcon fontSize="small" /> },
   { label: 'Visualization Studio', path: '/app/studio', icon: <BarChartIcon fontSize="small" /> },
-  { label: 'AI Insights', path: '/app/insights', icon: <LightbulbIcon fontSize="small" /> },
   { label: 'Reports & History', path: '/app/reports', icon: <AssessmentIcon fontSize="small" /> },
 ];
 

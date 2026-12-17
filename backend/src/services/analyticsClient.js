@@ -459,50 +459,8 @@ async function executePlan(filePath, fileFormat, plan) {
   return enrichWithSimpleStatistics(result);
 }
 
-async function generateInsights(filePath, fileFormat) {
-  try {
-    const res = await callPythonWithFile('/insights', filePath, fileFormat);
-    return { ...res, engine: 'python-pandas' };
-  } catch (err) {
-    console.warn('Python /insights unavailable, generating local insights:', err.message);
-    const prof = profileLocally(filePath);
-    const numCols = prof.columns.filter((c) => c.inferredType === 'numeric');
-    const catCols = prof.columns.filter((c) => c.inferredType === 'categorical' && c.topValues?.length);
-    const topPerformers = [];
-    if (catCols.length && numCols.length) {
-      const exec = executeLocally(filePath, {
-        operation: 'aggregate',
-        groupBy: [catCols[0].name],
-        metrics: [{ column: numCols[0].name, agg: 'sum', alias: numCols[0].name }],
-        sortOrder: 'desc',
-        limit: 5,
-      });
-      if (exec.rows.length) {
-        topPerformers.push({
-          dimension: catCols[0].name,
-          metric: numCols[0].name,
-          topSegment: exec.rows[0][catCols[0].name],
-          totalValue: exec.rows[0][numCols[0].name],
-          breakdown: exec.rows.map((r) => ({ name: r[catCols[0].name], total: r[numCols[0].name] })),
-        });
-      }
-    }
-    return {
-      topPerformers,
-      comparisons: [],
-      anomalies: [],
-      trends: [],
-      recommendations: [
-        `Dataset contains ${prof.rowCount} rows across ${prof.columnCount} columns (${prof.completenessPct}% completeness).`,
-      ],
-      engine: 'node-simple-statistics',
-    };
-  }
-}
-
 module.exports = {
   checkPythonHealth,
   profileDataset,
   executePlan,
-  generateInsights,
 };
